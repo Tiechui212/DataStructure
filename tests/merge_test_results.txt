@@ -1,0 +1,28 @@
+﻿PASS empty + empty key=0
+PASS empty + singleton, both directions key=0
+PASS interleaved, equal keys and boundary IDs key=0
+PASS conflicts prefer first, duplicates within both lists key=0
+PASS exact capacity and overflow, with and without dedup key=0
+PASS same input twice key=0
+PASS unsorted input rejected atomically key=0
+PASS fixed-seed randomized oracle, 80 cases key=0
+PASS empty + empty key=1
+PASS empty + singleton, both directions key=1
+PASS interleaved, equal keys and boundary IDs key=1
+PASS conflicts prefer first, duplicates within both lists key=1
+PASS exact capacity and overflow, with and without dedup key=1
+PASS same input twice key=1
+PASS unsorted input rejected atomically key=1
+PASS fixed-seed randomized oracle, 80 cases key=1
+PASS empty + empty key=2
+PASS empty + singleton, both directions key=2
+PASS interleaved, equal keys and boundary IDs key=2
+PASS conflicts prefer first, duplicates within both lists key=2
+PASS exact capacity and overflow, with and without dedup key=2
+PASS same input twice key=2
+PASS unsorted input rejected atomically key=2
+PASS fixed-seed randomized oracle, 80 cases key=2
+PASS invalid lengths, key, title and output alias
+成功加载 50 条论文记录。
+PASS 50 real papers, all keys, both merge modes
+RESULT: 26 passed, 0 failed
