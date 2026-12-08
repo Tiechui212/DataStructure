@@ -1,0 +1,30 @@
+param([string]$Compiler = '')
+$ErrorActionPreference = 'Stop'
+Push-Location $PSScriptRoot
+try {
+    New-Item -ItemType Directory -Path 'build','tests' -Force | Out-Null
+    if ($Compiler) {
+        $arguments = @('-std=c++11','-Wall','-Wextra','-pedantic',
+            '-finput-charset=UTF-8','-fexec-charset=UTF-8','-static-libgcc','-static-libstdc++',
+            '-Wl,--stack,16777216','-I.','sort.cpp','paper.cpp','loader.cpp',
+            'tests/a_sort_test.cpp','-o','build/a_sort_test.exe')
+        & $Compiler @arguments
+        if ($LASTEXITCODE -ne 0) { throw 'Sort test compilation failed.' }
+    } else {
+        $vswhere = 'C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe'
+        if (-not (Test-Path -LiteralPath $vswhere)) { throw 'No compiler was specified and Visual Studio was not found.' }
+        $installation = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+        if (-not $installation) { throw 'Visual Studio C++ tools were not found.' }
+        $vcvars = Join-Path $installation 'VC\Auxiliary\Build\vcvars64.bat'
+        $command = 'call "' + $vcvars + '" >nul && cl /nologo /std:c++14 /EHsc /W4 /utf-8 /D_CRT_SECURE_NO_WARNINGS /I. sort.cpp paper.cpp loader.cpp tests\a_sort_test.cpp /Fe:build\a_sort_test.exe /link /STACK:16777216'
+        & cmd.exe /d /c $command
+        if ($LASTEXITCODE -ne 0) { throw 'Sort test compilation failed.' }
+    }
+    $output = & './build/a_sort_test.exe' 'papers.txt'
+    $testExit = $LASTEXITCODE
+    $output | Write-Output
+    $output | Set-Content -LiteralPath 'tests/sort_test_results.txt' -Encoding UTF8
+    if ($testExit -ne 0) { throw 'Sort tests failed.' }
+} finally {
+    Pop-Location
+}
