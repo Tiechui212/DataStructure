@@ -1,0 +1,10 @@
+﻿PASS comparator
+PASS empty list
+PASS single paper
+PASS reverse order
+PASS equal primary keys
+PASS maximum size
+PASS invalid inputs
+成功加载 50 条论文记录。
+PASS 50 real papers
+SUMMARY 8 passed, 0 failed
