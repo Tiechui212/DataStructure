@@ -1,0 +1,49 @@
+Sorter under test: A (sort.cpp)
+成功加载 50 条论文记录。
+PASS load 50 real papers
+PASS year / sort direction and ID tie-break
+PASS year / empty and singleton sort
+PASS year / reverse input and record integrity
+PASS year / real-data integrity and index rebuild
+PASS year / merge both halves of the real data
+PASS year / empty merge in both input positions
+PASS year / duplicates within and across input lists
+PASS year / exact capacity and atomic overflow
+PASS citations / sort direction and ID tie-break
+PASS citations / empty and singleton sort
+PASS citations / reverse input and record integrity
+PASS citations / real-data integrity and index rebuild
+PASS citations / merge both halves of the real data
+PASS citations / empty merge in both input positions
+PASS citations / duplicates within and across input lists
+PASS citations / exact capacity and atomic overflow
+PASS title / sort direction and ID tie-break
+PASS title / empty and singleton sort
+PASS title / reverse input and record integrity
+PASS title / real-data integrity and index rebuild
+PASS title / merge both halves of the real data
+PASS title / empty merge in both input positions
+PASS title / duplicates within and across input lists
+PASS title / exact capacity and atomic overflow
+BENCHMARK seed=20261208
+key,pattern,n,quick_comparisons,insertion_comparisons
+year,random,10,46,26
+year,nearly_sorted,10,31,9
+citations,random,10,48,31
+citations,nearly_sorted,10,31,9
+title,random,10,38,25
+title,nearly_sorted,10,31,9
+year,random,100,794,2652
+year,nearly_sorted,100,609,108
+citations,random,100,814,2454
+citations,nearly_sorted,100,609,108
+title,random,100,850,2342
+title,nearly_sorted,100,609,108
+year,random,1000,12769,239662
+year,nearly_sorted,1000,9279,1098
+citations,random,1000,13170,246575
+citations,nearly_sorted,1000,9279,1098
+title,random,1000,15137,238245
+title,nearly_sorted,1000,9279,1098
+PASS benchmark sorting consistency across 18 datasets
+STAGE3 TESTS: 26 passed, 0 failed
