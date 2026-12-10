@@ -1,0 +1,4 @@
+﻿PASS sort menus, index rebuild, merge, display and save
+PASS missing import leaves current list unchanged
+PASS deduplication keeps the first-list record
+PASS capacity failure is atomic
