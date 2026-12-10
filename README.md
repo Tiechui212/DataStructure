@@ -5,13 +5,15 @@
 在项目目录执行（需要 g++，C++11）：
 
 ```powershell
-g++ -std=c++11 -Wall -Wextra -pedantic -finput-charset=UTF-8 -fexec-charset=UTF-8 main.cpp paper.cpp loader.cpp editor.cpp storage.cpp hash.cpp bst.cpp search_service.cpp -o app.exe
+g++ -std=c++11 -Wall -Wextra -pedantic -finput-charset=UTF-8 -fexec-charset=UTF-8 main.cpp paper.cpp loader.cpp editor.cpp storage.cpp hash.cpp bst.cpp search_service.cpp sort.cpp merge.cpp stage3_service.cpp -o app.exe
 .\app.exe
 ```
 
 菜单 1 从当前目录加载 `papers.txt`。菜单 6 按整数 ID 查找，菜单 7 按完整标题精确查找，两者均显示论文详情。
 标题查找区分大小写，重复标题返回顺序表中的第一篇。
 加载、添加、删除成功后自动重建 ID 哈希索引和标题 BST。菜单 5 保存到 `papers_saved.txt`。
+
+菜单 8 至 10 分别按年份、引用次数和标题排序，排序后自动重建搜索索引。菜单 11 从独立文件加载第二个论文列表，按选择的标准排序并合并；直接回车使用示例文件 `papers_import.txt`。合并失败时当前数据保持不变。
 
 ### Windows 控制台中文乱码
 

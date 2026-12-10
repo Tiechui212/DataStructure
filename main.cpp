@@ -1,6 +1,8 @@
 #include <iostream>
 #include <string>
 #include <limits> // For numeric_limits
+#include <memory>
+#include <new>
 #include <sstream>
 
 #include "bst.h"
@@ -9,7 +11,10 @@
 #include "paper.h"
 #include "storage.h"
 #include "hash.h"
+#include "merge.h"
 #include "search_service.h"
+#include "sort.h"
+#include "stage3_service.h"
 
 
 //使用模块化编程的思想，每个功能都应被视为一个独立的模块，
@@ -21,6 +26,107 @@
 
 // 可在这里自由添加全局常量\变量
 // #define MAX_PAPERS 1000   // 全局顺序表的最大论文数量
+
+namespace {
+
+bool readIntegerLine(const std::string& prompt, int& value) {
+    std::cout << prompt;
+    std::string line;
+    if (!std::getline(std::cin, line)) {
+        return false;
+    }
+    std::istringstream input(line);
+    return (input >> value) && (input >> std::ws).eof();
+}
+
+bool readSortKey(SortKey& key) {
+    int selection = 0;
+    if (!readIntegerLine("请选择排序标准（1 年份，2 引用次数，3 标题）: ", selection)) {
+        return false;
+    }
+    if (selection == 1) {
+        key = SortKey::YearDesc;
+    } else if (selection == 2) {
+        key = SortKey::CitationsDesc;
+    } else if (selection == 3) {
+        key = SortKey::TitleAsc;
+    } else {
+        return false;
+    }
+    return true;
+}
+
+bool readDeduplicationChoice(bool& removeDuplicateId) {
+    std::cout << "是否按 ID 去重（y/n）: ";
+    std::string line;
+    if (!std::getline(std::cin, line)) {
+        return false;
+    }
+    if (line == "y" || line == "Y") {
+        removeDuplicateId = true;
+        return true;
+    }
+    if (line == "n" || line == "N") {
+        removeDuplicateId = false;
+        return true;
+    }
+    return false;
+}
+
+void sortCurrentPapers(SortKey key, const char* label) {
+    sortPapers(g_papers, key);
+    rebuildSearchIndexes();
+    std::cout << label << "完成，搜索索引已重建。\n";
+    displayPaperList(g_papers);
+}
+
+void mergePaperListsInteractive() {
+    std::cout << "请输入第二个论文列表文件名（直接回车使用 papers_import.txt）: ";
+    std::string filename;
+    if (!std::getline(std::cin, filename)) {
+        return;
+    }
+    if (filename.empty()) {
+        filename = "papers_import.txt";
+    }
+
+    try {
+        std::unique_ptr<PaperList> imported(new PaperList);
+        if (!loadPaperListTo(filename, *imported)) {
+            std::cout << "第二个论文列表加载失败，当前数据保持不变。\n";
+            return;
+        }
+
+        SortKey key = SortKey::YearDesc;
+        bool removeDuplicateId = false;
+        if (!readSortKey(key) || !readDeduplicationChoice(removeDuplicateId)) {
+            std::cout << "输入无效，合并操作已取消。\n";
+            return;
+        }
+
+        std::unique_ptr<PaperList> current(new PaperList);
+        std::unique_ptr<PaperList> merged(new PaperList);
+        *current = g_papers;
+        sortPapers(*current, key);
+        sortPapers(*imported, key);
+
+        if (!mergeSortedPaperLists(*current, *imported, *merged, key,
+                                   removeDuplicateId)) {
+            std::cout << "合并失败，可能是数据无效或容量超限；当前数据保持不变。\n";
+            return;
+        }
+
+        g_papers = *merged;
+        rebuildSearchIndexes();
+        std::cout << "合并成功，当前共有 " << g_papers.length
+                  << " 篇论文，搜索索引已重建。\n";
+        displayPaperList(g_papers);
+    } catch (const std::bad_alloc&) {
+        std::cout << "内存不足，合并操作未执行。\n";
+    }
+}
+
+}
 
 void displayMenu() {
     std::cout << "\n--- 学术文献管理与关联分析系统 ---" << std::endl;
@@ -176,34 +282,30 @@ int main() {//主函数中可以自由添加局部变量、交互输入信息
                 }
                 break;
             }
-            case 8: // 按年份降序排序并显示
+            case 8:
                 if (dataLoaded) {
-                    //ToDo: 在此处调用按年份降序排序并显示的功能函数
-                    std::cout << "按年份降序排序并显示功能待实现。" << std::endl;
+                    sortCurrentPapers(SortKey::YearDesc, "按年份降序排序");
                 } else {
                     std::cout << "请先加载论文数据。" << std::endl;
                 }
                 break;
-            case 9: // 按引用次数降序排序并显示
+            case 9:
                 if (dataLoaded) {
-                   //ToDo: 在此处调用按引用次数排序并显示的功能函数
-                   std::cout << "按引用次数降序排序并显示功能待实现。" << std::endl;
+                    sortCurrentPapers(SortKey::CitationsDesc, "按引用次数降序排序");
                 } else {
                     std::cout << "请先加载论文数据。" << std::endl;
                 }
                 break;
-            case 10: // 按标题字母顺序排序并显示
+            case 10:
                 if (dataLoaded) {
-                    //ToDo: 在此处调用按标题字母顺序排序并显示的功能函数
-                    std::cout << "按标题字母顺序排序并显示功能待实现。" << std::endl;
+                    sortCurrentPapers(SortKey::TitleAsc, "按标题字母顺序排序");
                 } else {
                     std::cout << "请先加载论文数据。" << std::endl;
                 }
                 break;
-            case 11: { // 合并两个有序论文列表
+            case 11: {
                 if (dataLoaded) {
-                    //ToDo: 在此处调用合并两个有序论文列表的功能函数
-                    std::cout << "合并两个有序论文列表功能待实现。" << std::endl;
+                    mergePaperListsInteractive();
                 } else {
                     std::cout << "请先加载论文数据。" << std::endl;
                 }
