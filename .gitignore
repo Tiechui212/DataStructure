@@ -1,0 +1,6 @@
+/build/
+/app.exe
+*.o
+*.obj
+/papers_saved.txt
+__pycache__/

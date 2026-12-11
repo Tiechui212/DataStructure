@@ -3,6 +3,18 @@
 #include <iostream>
 #include <cstring>
 #include <string>
+#include <sstream>
+
+namespace {
+
+bool readInteger(int& value) {
+    std::string line;
+    if (!std::getline(std::cin, line)) return false;
+    std::istringstream input(line);
+    return (input >> value) && (input >> std::ws).eof();
+}
+
+}  // namespace
 
 bool addPaperInteractive() {
     if (g_papers.length >= MAX_PAPERS) {
@@ -13,8 +25,10 @@ bool addPaperInteractive() {
     Paper newPaper = {};
 
     std::cout << "请输入论文ID：";
-    std::cin >> newPaper.id;
-    std::cin.ignore();
+    if (!readInteger(newPaper.id)) {
+        std::cout << "无效的 ID，添加操作已取消。\n";
+        return false;
+    }
 
     for (int i = 0; i < g_papers.length; ++i) {
         if (g_papers.data[i].id == newPaper.id) {
@@ -26,13 +40,13 @@ bool addPaperInteractive() {
     std::string input;
 
     std::cout << "请输入标题：";
-    std::getline(std::cin, input);
+    if (!std::getline(std::cin, input)) return false;
     std::strncpy(newPaper.title, input.c_str(),
                  sizeof(newPaper.title) - 1);
     newPaper.title[sizeof(newPaper.title) - 1] = '\0';
 
     std::cout << "请输入作者（多个作者用;分隔）：";
-    std::getline(std::cin, input);
+    if (!std::getline(std::cin, input)) return false;
     std::strncpy(newPaper.authors, input.c_str(),
                  sizeof(newPaper.authors) - 1);
     newPaper.authors[sizeof(newPaper.authors) - 1] = '\0';
@@ -41,7 +55,7 @@ bool addPaperInteractive() {
     for (int i = 0; i < MAX_KEYWORDS; ++i) {
         std::cout << "请输入第" << i + 1
                   << "个关键词（不需要请直接回车）：";
-        std::getline(std::cin, input);
+        if (!std::getline(std::cin, input)) return false;
 
         std::strncpy(newPaper.keywords[i], input.c_str(),
                      sizeof(newPaper.keywords[i]) - 1);
@@ -53,15 +67,19 @@ bool addPaperInteractive() {
     }
 
     std::cout << "请输入发表年份：";
-    std::cin >> newPaper.year;
-    std::cin.ignore();
+    if (!readInteger(newPaper.year)) {
+        std::cout << "无效的年份，添加操作已取消。\n";
+        return false;
+    }
 
     std::cout << "请输入引用次数：";
-    std::cin >> newPaper.citations;
-    std::cin.ignore();
+    if (!readInteger(newPaper.citations)) {
+        std::cout << "无效的引用次数，添加操作已取消。\n";
+        return false;
+    }
 
     std::cout << "请输入摘要片段：";
-    std::getline(std::cin, input);
+    if (!std::getline(std::cin, input)) return false;
     std::strncpy(newPaper.abstractSnippet, input.c_str(),
                  sizeof(newPaper.abstractSnippet) - 1);
     newPaper.abstractSnippet[sizeof(newPaper.abstractSnippet) - 1] = '\0';

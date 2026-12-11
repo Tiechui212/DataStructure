@@ -15,6 +15,7 @@
 #include "search_service.h"
 #include "sort.h"
 #include "stage3_service.h"
+#include "graph_service.h"
 
 
 //使用模块化编程的思想，每个功能都应被视为一个独立的模块，
@@ -75,8 +76,12 @@ bool readDeduplicationChoice(bool& removeDuplicateId) {
 
 void sortCurrentPapers(SortKey key, const char* label) {
     sortPapers(g_papers, key);
-    rebuildSearchIndexes();
-    std::cout << label << "完成，搜索索引已重建。\n";
+    if (rebuildGraphAndSearchIndexes()) {
+        std::cout << label << "完成，搜索索引已重建。\n"
+                  << "论文关联图已同步重建。\n";
+    } else {
+        std::cout << label << "完成，但索引或关联图重建失败，请重新加载数据。\n";
+    }
     displayPaperList(g_papers);
 }
 
@@ -117,9 +122,13 @@ void mergePaperListsInteractive() {
         }
 
         g_papers = *merged;
-        rebuildSearchIndexes();
         std::cout << "合并成功，当前共有 " << g_papers.length
-                  << " 篇论文，搜索索引已重建。\n";
+                  << " 篇论文。\n";
+        if (rebuildGraphAndSearchIndexes()) {
+            std::cout << "搜索索引和论文关联图已同步重建。\n";
+        } else {
+            std::cout << "索引或关联图重建失败，请重新加载数据。\n";
+        }
         displayPaperList(g_papers);
     } catch (const std::bad_alloc&) {
         std::cout << "内存不足，合并操作未执行。\n";
@@ -170,7 +179,9 @@ int main() {//主函数中可以自由添加局部变量、交互输入信息
         switch (choice) {
             case 1: { // 加载论文数据，数据文件名默认为 papers.txt
                 if (loadPapers("papers.txt")) {
-                    rebuildSearchIndexes();
+                    if (!rebuildGraphAndSearchIndexes()) {
+                        std::cout << "数据已加载，但索引或关联图重建失败，请重新加载数据。\n";
+                    }
                     dataLoaded = true; // 仅在加载成功后设置标志
                     std::cout << "论文数据加载成功！当前共有 "
                               << g_papers.length << " 篇论文。" << std::endl;
@@ -191,7 +202,9 @@ int main() {//主函数中可以自由添加局部变量、交互输入信息
             case 3: { // 添加新论文
                 if (dataLoaded) {
                     if (addPaperInteractive()) {
-                        rebuildSearchIndexes();
+                        if (!rebuildGraphAndSearchIndexes()) {
+                            std::cout << "论文已添加，但索引或关联图重建失败，请重新加载数据。\n";
+                        }
                         std::cout << "当前共有 " << g_papers.length
                                   << " 篇论文。" << std::endl;
                     } else {
@@ -206,17 +219,14 @@ int main() {//主函数中可以自由添加局部变量、交互输入信息
             case 4: { // 删除论文
                 if (dataLoaded) {
                     int id;
-                    std::cout << "请输入要删除的论文 ID: ";
-                    std::cin >> id;
-                    if (std::cin.fail()) {
+                    if (!readIntegerLine("请输入要删除的论文 ID: ", id)) {
                         std::cout << "无效的 ID，删除操作已取消。" << std::endl;
-                        std::cin.clear();
-                        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
                         break;
                     }
-                    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
                     if (deletePaperById(id)) {
-                        rebuildSearchIndexes();
+                        if (!rebuildGraphAndSearchIndexes()) {
+                            std::cout << "论文已删除，但索引或关联图重建失败，请重新加载数据。\n";
+                        }
                         std::cout << "当前共有 " << g_papers.length
                                   << " 篇论文。" << std::endl;
                     } else {
@@ -313,8 +323,13 @@ int main() {//主函数中可以自由添加局部变量、交互输入信息
             }
             case 12: { // 查找相关论文 (BFS)
                 if (dataLoaded) {
-                    //ToDo: 在此处调用查找相关论文的功能函数
-                    std::cout << "查找相关论文 (BFS) 功能待实现。" << std::endl;
+                    int id = 0;
+                    if (!readIntegerLine("请输入起始论文 ID: ", id)) {
+                        if (std::cin.eof()) return 0;
+                        std::cout << "无效的 ID，请输入整数。\n";
+                        break;
+                    }
+                    displayRelatedPapersById(id);
                 } else {
                     std::cout << "请先加载论文数据。" << std::endl;
                 }

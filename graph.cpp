@@ -11,7 +11,7 @@ GraphEdge graphEdgePool[MAX_GRAPH_EDGES];
 int graphEdgeCount = 0;
 bool graphBuilt = false;
 
-const GraphEdge INVALID_EDGE{-1, -1};
+const GraphEdge INVALID_EDGE{};  // 使用成员默认值，兼容 C++11。
 
 bool isValidPaperIndex(int paperIndex) {
     return paperIndex >= 0 && paperIndex < g_papers.length;

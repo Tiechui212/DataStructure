@@ -1,0 +1,78 @@
+g++.exe (x86_64-win32-seh-rev0, Built by MinGW-W64 project) 8.1.0
+Copyright (C) 2018 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+BUILD: C++11, -Wall -Wextra -pedantic -Werror; all three targets compiled.
+PASS unbuilt service
+成功加载 50 条论文记录。
+PASS original 50 papers
+PASS cycle, components, isolated and missing ID
+PASS repeat and empty rebuild
+哈希索引构建失败：顺序表长度无效。
+BST 构建失败：顺序表长度无效。
+统一重建失败：论文列表长度无效。
+哈希索引构建失败：顺序表长度无效。
+BST 构建失败：顺序表长度无效。
+统一重建失败：论文列表长度无效。
+BST 构建失败：下标 0 的标题缺少字符串结束符。
+统一重建失败：下标 0 的论文字段缺少字符串结束符。
+统一重建失败：下标 0 的关键词缺少字符串结束符。
+统一重建失败：下标 0 的论文字段缺少字符串结束符。
+统一重建失败：下标 0 的论文字段缺少字符串结束符。
+PASS invalid data clears graph and recovers
+论文删除成功。
+PASS add and delete shifted indexes
+PASS all three sorts
+警告：论文 ID 1102 重复，哈希索引保留第一条记录。
+BST：重复标题，保留第一条索引：Zulu
+PASS merge and duplicate policies
+加载失败：第 2 行解析错误：字段数量应为 12，实际为 1。
+成功加载 50 条论文记录。
+PASS failed load and reload
+PASS 1000-node complete graph
+SUMMARY 10 passed, 0 failed
+统一重建失败：ID 哈希索引校验失败。
+PASS hash, BST and graph/edge-pool failure paths
+PASS empty, invalid and duplicate BFS output rejected
+PASS missing ID does not invoke BFS
+统一重建失败：标题 BST 索引校验失败。
+统一重建失败：论文关联图构建失败，相关论文查询暂不可用。
+相关论文查询失败：BFS 返回结果无效。
+相关论文查询失败：BFS 返回了非法或重复下标。
+相关论文查询失败：BFS 返回了非法或重复下标。
+相关论文查询失败：搜索索引已失效，请重新加载数据。
+PASS stale ID index disables graph
+PASS valid rebuild recovers query
+SUMMARY 9 passed, 0 failed
+PASS menu 12 refuses unloaded data
+PASS original 50 papers and complete displayed BFS order
+PASS sparse IDs and hash collision locate correct start
+PASS missing ID never traverses
+PASS empty, noninteger, trailing text, overflow IDs and recovery
+PASS EOF at BFS prompt exits
+PASS isolated paper, separate component, cycle and indirect association
+PASS add, delete, shifted hash/BST indexes, BFS and save
+PASS all sort menus rebuild graph, hash and BST
+PASS deduplicated merge and graph/index rebuild, sort key 1
+PASS deduplicated merge and graph/index rebuild, sort key 2
+PASS deduplicated merge and graph/index rebuild, sort key 3
+PASS non-deduplicated merge retains records and uses first indexed ID
+PASS failed import preserves graph and current data
+PASS capacity failure preserves graph and current data
+PASS reload removes added paper and its graph edges
+PASS empty dataset rebuild
+PASS invalid add ID, year or citations commits no record
+PASS duplicate add and malformed delete preserve graph
+PASS invalid merge choices preserve data and graph
+PASS malformed initial load leaves BFS unavailable
+SUMMARY 21 passed, 0 failed
+PASS: unloaded, existing, missing, invalid IDs, detail fields, recovery
+PASS: add, hash collision, delete, shifted indexes, reload clears old index
+PASS: empty dataset
+PASS: EOF exits
+PASS sort menus, index rebuild, merge, display and save
+PASS missing import leaves current list unchanged
+PASS deduplication keeps the first-list record
+PASS capacity failure is atomic
+ALL STAGE 4 D CHECKS AND EXISTING MENU REGRESSIONS PASSED.
